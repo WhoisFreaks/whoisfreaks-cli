@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/WhoisFreaks/whoisfreaks/modal"
+	"github.com/WhoisFreaks/whoisfreaks-cli/modal"
 )
 
 // GetReverseMiniResponse performs a reverse whois lookup in mini mode using the WhoisFreaks API.

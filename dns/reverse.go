@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/WhoisFreaks/whoisfreaks/modal"
+	"github.com/WhoisFreaks/whoisfreaks-cli/modal"
 )
 
 // GetReverseResponse performs a reverse DNS lookup using the WhoisFreaks API.

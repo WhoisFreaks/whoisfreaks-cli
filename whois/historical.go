@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/WhoisFreaks/whoisfreaks/modal"
+	"github.com/WhoisFreaks/whoisfreaks-cli/modal"
 )
 
 // GetHistoricalResponse retrieves historical WHOIS information using the WhoisFreaks API.

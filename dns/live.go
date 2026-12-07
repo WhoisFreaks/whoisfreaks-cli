@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/WhoisFreaks/whoisfreaks/modal"
+	"github.com/WhoisFreaks/whoisfreaks-cli/modal"
 )
 
 // apiKey is a global variable in dns module that stores the API key used for authentication.

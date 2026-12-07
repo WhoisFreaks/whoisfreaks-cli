@@ -18,20 +18,20 @@ A tool in Go Lang to utilize [Whoisfreaks](https://whoisfreaks.com/)' services l
 For Installation go must be installed in your machine;
 
 ```
-go get -u github.com/WhoisFreaks/whoisfreaks
+go install github.com/WhoisFreaks/whoisfreaks-cli/cmd/whoisfreaks@latest
 ```
-OR
+To use the packages in your own Go code;
 ```
-go install github.com/WhoisFreaks/whoisfreaks
+go get -u github.com/WhoisFreaks/whoisfreaks-cli
 ```
 ##### using source code
 if you want to build on your own you can follow this;
 ```
-git clone https://github.com/WhoisFreaks/whoisfreaks.git
+git clone https://github.com/WhoisFreaks/whoisfreaks-cli.git
 ```
 go to the cloned directory and build the project using;
 ```
-go build
+go build -o whoisfreaks ./cmd/whoisfreaks
 ```
 and move the binary to the your machine's go path.
 Note: After Installation you can use following guide to perform any sort of lookup.
@@ -183,7 +183,7 @@ This package is for performing any type of WHOIS lookup, such as live, historica
 
 #### Functions
 
-##### [WHOIS Authentication Setup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/whois/live.go#L23)
+##### [WHOIS Authentication Setup](https://github.com/WhoisFreaks/whoisfreaks-cli/blob/v1.0.2/whois/live.go#L23)
 ```
 func SetAPIKey(key string)
 ```
@@ -201,7 +201,7 @@ Parameters:
 *   key: A string representing the API key to be set.
 
 
-##### [WHOIS Bulk Live Lookup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/whois/live.go#L91)
+##### [WHOIS Bulk Live Lookup](https://github.com/WhoisFreaks/whoisfreaks-cli/blob/v1.0.2/whois/live.go#L91)
 ```
 func GetBulkLiveResponse(domains []string) (*modal.BulkDomainInfo, *modal.Error)
 ```
@@ -230,7 +230,7 @@ if err != nil {
 fmt.Println("Bulk Live Domain Info:", bulkDomainInfo)
 ```
 
-##### [WHOIS Historical Lookup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/whois/historical.go#L28)
+##### [WHOIS Historical Lookup](https://github.com/WhoisFreaks/whoisfreaks-cli/blob/v1.0.2/whois/historical.go#L28)
 ```
 func GetHistoricalResponse(domain string) (*modal.HistoricalDomainInfo, *modal.Error)
 ```
@@ -258,7 +258,7 @@ if err != nil {
 fmt.Println("Historical Domain Info:", historicalInfo)
 ```
 
-##### [WHOIS Live Lookup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/whois/live.go#L43)
+##### [WHOIS Live Lookup](https://github.com/WhoisFreaks/whoisfreaks-cli/blob/v1.0.2/whois/live.go#L43)
 
 ```
 func GetLiveResponse(domain string) (*modal.DomainInfo, *modal.Error)
@@ -286,7 +286,7 @@ if err != nil {
 fmt.Println("Live Domain Info:", domainInfo)
 ```
 
-##### [WHOIS Reverse Lookup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/whois/reverse.go#L95)
+##### [WHOIS Reverse Lookup](https://github.com/WhoisFreaks/whoisfreaks-cli/blob/v1.0.2/whois/reverse.go#L95)
 
 ```
 func GetReverseResponse(keyword, email, company, owner, page string) (*modal.ReverseDomainInfo, *modal.Error)
@@ -321,7 +321,7 @@ fmt.Println("Reverse Domain Info:", reverseDomainInfo)
 ```
 
 
-##### [WHOIS Mini Reverse Lookup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/whois/reverse.go#L31)
+##### [WHOIS Mini Reverse Lookup](https://github.com/WhoisFreaks/whoisfreaks-cli/blob/v1.0.2/whois/reverse.go#L31)
 
 ```
 func GetReverseMiniResponse(keyword, email, company, owner, page string) (*modal.ReverseMiniDomainInfo, *modal.Error)
@@ -371,7 +371,7 @@ This package is for performing any type of Domain Availability lookup.
 #### Functions
 
 
-##### [Domain Availability Authentication Setup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/domainavailability/live.go#L24)
+##### [Domain Availability Authentication Setup](https://github.com/WhoisFreaks/whoisfreaks-cli/blob/v1.0.2/domainavailability/live.go#L24)
 
 ```
 func SetAPIKey(key string)
@@ -389,7 +389,7 @@ Parameters:
 *   key: A string representing the API key to be set.
 
 
-##### [Bulk Domain Availability Lookup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/domainavailability/live.go#L151)
+##### [Bulk Domain Availability Lookup](https://github.com/WhoisFreaks/whoisfreaks-cli/blob/v1.0.2/domainavailability/live.go#L151)
 
 ```
 func Bulk(domains []string) (*modal.BulkDomainAvailability, *modal.Error)
@@ -419,7 +419,7 @@ if err != nil {
 fmt.Println("Bulk Domain Availability Info:", bulkDomainAvailability)
 ```
 
-##### [Domain Availability Check](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/domainavailability/live.go#L45)
+##### [Domain Availability Check](https://github.com/WhoisFreaks/whoisfreaks-cli/blob/v1.0.2/domainavailability/live.go#L45)
 
 ```
 func Check(domain string) (*modal.DomainAvailability, *modal.Error)
@@ -448,7 +448,7 @@ if err != nil {
 fmt.Println("Domain Availability Info:", domainAvailability)
 ```
 
-##### [Domain Availability Check and Suggestion](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/domainavailability/live.go#L95)
+##### [Domain Availability Check and Suggestion](https://github.com/WhoisFreaks/whoisfreaks-cli/blob/v1.0.2/domainavailability/live.go#L95)
 ```
 func CheckAndSuggest(domain string, sug bool, count string) (*modal.BulkDomainAvailability, *modal.Error)
 ```
@@ -491,7 +491,7 @@ This package is for performing any type of DNS lookup, such as live, historical,
 
 #### Functions
 
-##### [DNS Authentication Setup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/dns/live.go#L22)
+##### [DNS Authentication Setup](https://github.com/WhoisFreaks/whoisfreaks-cli/blob/v1.0.2/dns/live.go#L22)
 ```
 func SetAPIKey(key string)
 ```
@@ -506,7 +506,7 @@ dns.SetAPIKey("your_api_key_here")
 Parameters:
 *   key: A string representing the API key to be set.
 
-##### [DNS Historical Lookup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/dns/historical.go#L31)
+##### [DNS Historical Lookup](https://github.com/WhoisFreaks/whoisfreaks-cli/blob/v1.0.2/dns/historical.go#L31)
 ```
 func GetHistoricalResponse(dnsType, domain, page string) (*modal.HistoricalDnsInfo, *modal.Error)
 ```
@@ -533,7 +533,7 @@ if err != nil {
 fmt.Println("Historical DNS Info:", historicalDnsInfo)
 ```
 
-##### [DNS Live Lookup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/dns/live.go#L44)
+##### [DNS Live Lookup](https://github.com/WhoisFreaks/whoisfreaks-cli/blob/v1.0.2/dns/live.go#L44)
 ```
 func GetLiveResponse(dnsType, domain string) (*modal.DNSInfo, *modal.Error)
 ```
@@ -558,7 +558,7 @@ if err != nil {
 fmt.Println("Live DNS Info:", dnsInfo)
 ```
 
-##### [DNS Reverse Lookup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/dns/reverse.go#L37)
+##### [DNS Reverse Lookup](https://github.com/WhoisFreaks/whoisfreaks-cli/blob/v1.0.2/dns/reverse.go#L37)
 ```
 func GetReverseResponse(dnsType, value, page string) (*modal.ReverseDnsInfo, *modal.Error)
 ```
@@ -605,7 +605,7 @@ This package is for performing any type of SSL lookup.
 #### Functions
 
 
-##### [SSL Authentication Setup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/ssl/live.go#L23)
+##### [SSL Authentication Setup](https://github.com/WhoisFreaks/whoisfreaks-cli/blob/v1.0.2/ssl/live.go#L23)
 
 ```
 func SetAPIKey(key string)
@@ -623,7 +623,7 @@ Parameters:
 *   key: A string representing the API key to be set.
 
 
-##### [SSL Live Lookup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/ssl/live.go#L45)
+##### [SSL Live Lookup](https://github.com/WhoisFreaks/whoisfreaks-cli/blob/v1.0.2/ssl/live.go#L45)
 ```
 func GetLiveResponse(domain string, chain bool, raw bool) (*modal.DomainSslInfo, *modal.Error)
 ```

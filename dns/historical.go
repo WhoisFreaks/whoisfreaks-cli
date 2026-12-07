@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/WhoisFreaks/whoisfreaks/modal"
+	"github.com/WhoisFreaks/whoisfreaks-cli/modal"
 )
 
 // GetHistoricalResponse performs a historical DNS lookup using the WhoisFreaks API.

@@ -3,10 +3,10 @@ Package whoisfreaks provides a client for using the Whoisfreaks APIs.
 
 Usage:
 
-	import "github.com/WhoisFreaks/whoisfreaks/whois"
-	import "github.com/WhoisFreaks/whoisfreaks/dns"
-	import "github.com/WhoisFreaks/whoisfreaks/ssl"
-	import "github.com/WhoisFreaks/whoisfreaks/domainavailability"
+	import "github.com/WhoisFreaks/whoisfreaks-cli/whois"
+	import "github.com/WhoisFreaks/whoisfreaks-cli/dns"
+	import "github.com/WhoisFreaks/whoisfreaks-cli/ssl"
+	import "github.com/WhoisFreaks/whoisfreaks-cli/domainavailability"
 
 Authorization
 
@@ -29,13 +29,13 @@ import (
 	"os"
 	"strings"
 
-	"github.com/WhoisFreaks/whoisfreaks/dns"
+	"github.com/WhoisFreaks/whoisfreaks-cli/dns"
 
-	"github.com/WhoisFreaks/whoisfreaks/domainavailability"
+	"github.com/WhoisFreaks/whoisfreaks-cli/domainavailability"
 
-	"github.com/WhoisFreaks/whoisfreaks/whois"
+	"github.com/WhoisFreaks/whoisfreaks-cli/whois"
 
-	"github.com/WhoisFreaks/whoisfreaks/ssl"
+	"github.com/WhoisFreaks/whoisfreaks-cli/ssl"
 )
 
 func main() {
