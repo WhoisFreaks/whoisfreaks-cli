@@ -29,7 +29,7 @@ export WHOISFREAKS_API_KEY="..."
 whoisfreaks whois live whoisfreaks.com --api-key "..."
 ```
 
-The sample streams and `db status` need no key.
+No key is needed for `db status`, the snapshot `status` commands (`db ip-country status` and the like), and anything run with `--sample`.
 
 ## Usage
 
@@ -119,7 +119,7 @@ Where an API has more than one version, `--api-version` picks it:
 
 ## Old flags still work
 
-Commands written for the previous version keep working and behave as before: errors are printed to stdout, and an API error exits 0.
+Commands written for the previous version keep working and behave as before: API errors and invalid flag combinations are printed to stdout (an API error exits 0), and a missing `WHOISFREAKS_API_KEY` stops with the old message on stderr.
 
 | Old | Runs as |
 |---|---|
