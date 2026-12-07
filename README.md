@@ -1,654 +1,320 @@
-A tool in Go Lang to utilize [Whoisfreaks](https://whoisfreaks.com/)' services like [whois](https://whoisfreaks.com/products/whois-api.html), [DNS](https://whoisfreaks.com/products/dns-checker-api.html), [SSL](https://whoisfreaks.com/products/ssl-certificate-api.html) and [Domain Availability](https://whoisfreaks.com/products/domain-availability-api.html) api.
+# WhoisFreaks CLI (`wf`)
 
-### Index
-*   [Installation](#installation) 
-*   [Command line interface](#command-line-interface-cli)
-    -   [Authentication](#authentication)  
-    -   [Whois lookup](#whois-lookup-using-cli)  
-    -   [Domain availability lookup](#domain-availability-lookup-using-cli)  
-    -   [DNS lookup](#dns-lookup-using-cli)  
-    -   [SSL lookup](#ssl-lookup-using-cli) 
-*   [Software development kit](#software-development-kit-sdk)
-    -   [Whois lookup](#whois-lookup)  
-    -   [Domain availability lookup](#domain-availability-lookup)  
-    -   [DNS lookup](#dns-lookup)  
-    -   [SSL lookup](#ssl-lookup)  
+A command line client for every [WhoisFreaks](https://whoisfreaks.com/) API: WHOIS, DNS, domain availability, typosquatting, SSL, geolocation, subdomains, IP and domain reputation, signup fraud, contact details, ASN and IP WHOIS, your account, and database downloads and streams.
 
-### INSTALLATION
-For Installation go must be installed in your machine;
+The commands are generated from the WhoisFreaks OpenAPI spec and call the [whoisfreaks-go](https://github.com/WhoisFreaks/whoisfreaks-go) SDK, so every operation and API version in the spec has a command.
 
-```
-go get -u github.com/WhoisFreaks/whoisfreaks
-```
-OR
-```
-go install github.com/WhoisFreaks/whoisfreaks
-```
-##### using source code
-if you want to build on your own you can follow this;
-```
-git clone https://github.com/WhoisFreaks/whoisfreaks.git
-```
-go to the cloned directory and build the project using;
-```
-go build
-```
-and move the binary to the your machine's go path.
-Note: After Installation you can use following guide to perform any sort of lookup.
+## Installation
 
-You can use the services using command line as well as SDK.
+Go 1.21 or newer:
 
-## COMMAND LINE INTERFACE (CLI)
-
-
-### Authentication
-For utilizing whoisfreaks' services you must [sign up](https://whoisfreaks.com/signup.html) and get a API_KEY and then add that key to your machine which will be used for authentication.
+```bash
+go install github.com/WhoisFreaks/whoisfreaks-cli/cmd/wf@latest
 ```
+
+This installs the `wf` command.
+
+From source:
+
+```bash
+git clone https://github.com/WhoisFreaks/whoisfreaks-cli.git
+cd whoisfreaks-cli
+go build -o wf ./cmd/wf
+```
+
+## Authentication
+
+[Sign up](https://whoisfreaks.com/signup) to get an API key, then either export it or pass it on each call:
+
+```bash
 export WHOISFREAKS_API_KEY="..."
+wf whois live whoisfreaks.com --api-key "..."
 ```
 
-### Whois Lookup using CLI
-With whoisfreaks's Whois tool you can perform;
-* [Live whois lookup](https://whoisfreaks.com/tools/whois/lookup) for fetching whois information from their respective servers.
-* [Historical whois lookup](https://whoisfreaks.com/tools/whois/history/lookup) for fetching historical data from whoisfreaks' database.
-* [Reverse whois lookup](https://whoisfreaks.com/tools/whois/reverse/search) to fetch data from database based on keyword, company name, owner name or email.
+No key is needed for `db status`, the snapshot `status` commands (`db ip-country status` and the like), and anything run with `--sample`.
 
-##### Live whois Lookup
-For live whois lookup you can use;
+## Usage
 
 ```
-whoisfreaks -whois -live -domain whoisfreaks.com
+wf <group> <command> [argument] [flags]
 ```
 
-to perform bulk live lookup you can use following code where you will provide multiple domains that are comma separated.
+Run `wf --help` for the groups, and add `--help` to any group or command to see its commands and flags. In a terminal, `wf`, `wf --help` and `wf --version` start with a WhoisFreaks banner; it is never printed when output is piped or redirected, and `NO_COLOR=1` turns its colours off. Every command is listed under [Commands](#commands).
 
+```bash
+wf whois live whoisfreaks.com
+wf whois bulk --domains a.com,b.com
+wf whois history whoisfreaks.com
+wf whois reverse --email someone@example.com --mode mini --page 2
+wf whois reverse --api-version 3.0 --email someone@example.com --includes all
+wf whois reverse-count --keyword whoisfreaks
+wf dns live whoisfreaks.com --type A,MX
+wf dns history whoisfreaks.com --type A,MX --api-version 2.2
+wf dns reverse 8.8.8.8 --type a
+wf domain-availability check whoisfreaks.com --sug --count 5
+wf ssl lookup whoisfreaks.com --chain
+wf ip-reputation check 8.8.8.8 --api-version 1.0
+wf signup-fraud check --email a@b.com --ip 1.2.3.4 --country US
+wf account usage
+wf db status
+wf db threat-feed phishing download --date 2026-12-01 -o phishing.csv.gz
+wf db threat-feed phishing stream --date 2026-12-01 --limit 100
+wf db threat-feed phishing stream --sample
+wf db newly gtld download --whois --date 2026-12-01
 ```
-whoisfreaks -whois -live -bulk -domains whoisfreaks.com,ipgeolocation.io
-```
-Note: Maximum 100 domains will be served if you want to perform bulk lookup with more then 100 domains you can visit [BULK WHOIS LOOKUP](https://whoisfreaks.com/products/bulk-whois-lookup.html).
-
-##### Historical whois Lookup
-For historical whois lookup you can use;
-
-```
-whoisfreaks -whois -historical -domain whoisfreaks.com
-```
-
-##### Reverse whois Lookup
-For reverse whois lookup based on keyword you can use;
-
-```
-whoisfreaks -whois -reverse -keyword whoisfreaks
-```
-
-For reverse whois lookup based on owner name you can use;
-
-```
-whoisfreaks -whois -reverse -owner ejaz_ahmed
-```
-
-For reverse whois lookup based on company name you can use;
-
-```
-whoisfreaks -whois -reverse -company jfreak
-```
-
-For reverse whois lookup based on email you can use;
-
-```
-whoisfreaks -whois -reverse -email ejaz_ahmed@outlook.com
-```
-
-with any of the above reverse queries you can use some additional flags like;
-* ``-mini`` to get a mini whois response that contains create_date, update_date, expiry_date and few more.
-* ``-page n`` to get control over pages if there are more then 100 records as each page contains 100 records. By default you will get first page.
-
-
-### Domain Availability Lookup using CLI
-
-With whoisfreaks' domain [availability lookup tool](https://tools.whoisfreaks.com/domainavailability) you can check for any domain if it is available for registration or not. You can use following;
-```
-whoisfreaks -domainAvailability -domain whoisfreaks.com
-```  
-* use ``-sug`` to get default five suggestions.
-* use ``-count`` if you want any number of suggestions but greater then five.
-
-similarly, to perform bulk Domain availability lookup you can use;
-```
-whoisfreaks -domainAvailability -bulk -domains whoisfreaks.com,ipgeolocation.io
-```
-Note: suggestions flag is only available with single domain availability lookup.
-
-
-### DNS Lookup using CLI
-With whoisfreaks's DNS tool you can perform;
-* [Live DNS lookup](https://tools.whoisfreaks.com/dnslive) for fetching dns information from their respective servers.
-* [Historical DNS lookup](https://tools.whoisfreaks.com/dnshistorical) for fetching historical data from whoisfreaks' database.
-* [Reverse DNS lookup](https://tools.whoisfreaks.com/dnsreverse) to fetch data from database based on values like `8.8.8.8` for reverse A records and `mx.zoho.com` for reverse mx records.
-
-##### Live DNS Lookup
-For live DNS lookup you can use following;
-
-```
-whoisfreaks -dns -live -domain whoisfreaks.com -dnsType all
-```
-* use ``-dnsType a`` for A records, if you want any other record use name of that record. If you want multiple use a comma separated list like `` -dnsType a,mx,ns``
-
-##### Historical DNS Lookup
-For historical DNS lookup you can use;
-
-```
-whoisfreaks -dns -historical -domain whoisfreaks.com -dnsType all
-```
-* use ``-dnsType a`` for A records, if you want any other record use name of that record. If you want multiple use a comma separated list like ``-dnsType a,mx,ns``
-  
-##### Reverse DNS Lookup
-For reverse DNS lookup based on specific dns Record you can use;
-
-```
-whoisfreaks -dns -reverse -value 8.8.8.8 -dnsType a
-```
-
-* ``-page n`` to get control over pages if there are more then 100 records as each page contains 100 records. By default you will get first page.
-
-
-### SSL Lookup using CLI
-SSL cert lookup tool allows you to fetch Secure Sockets Layer (SSL) certificate along with its complete SSL cert chain.
-
-* [Live SSL Lookup](https://tools.whoisfreaks.com/ssllive) for fetching live and up-to-date information.
-
-##### live SSL Lookup
-For live SSL lookup you can use following;
-```
-whoisfreaks -ssl -live -domain whoisfreaks.com
-```
-some other flags are also provided like;
-
-* ``-chain`` to get chain of all domain ssl certificates sorted from end-user to root.
-* ``-raw`` to get the raw openssl response of the domain.
-
-## SOFTWARE DEVELOPMENT KIT (SDK)
-
-### WHOIS Lookup
-This package is for performing any type of WHOIS lookup, such as live, historical, or reverse lookups.
-
-#### Index
-
-[WHOIS Authentication Setup](#whois-authentication-setup)  
-[WHOIS Bulk Live Lookup](#whois-bulk-live-lookup)  
-[WHOIS Historical Lookup](#whois-historical-lookup)  
-[WHOIS Live Lookup](#whois-live-lookup)  
-[WHOIS Reverse Lookup](#whois-reverse-lookup)  
-[WHOIS Mini Reverse Lookup](#whois-mini-reverse-lookup)  
-
-#### Functions
-
-##### [WHOIS Authentication Setup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/whois/live.go#L23)
-```
-func SetAPIKey(key string)
-```
-
-SetAPIKey sets the global API key to the specified value. It allows you to configure the API key used for authentication in your application.
-
-Example usage: 
-
-```
-whois.SetAPIKey("your_api_key_here")
-```
-
-Parameters:
-
-*   key: A string representing the API key to be set.
-
-
-##### [WHOIS Bulk Live Lookup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/whois/live.go#L91)
-```
-func GetBulkLiveResponse(domains []string) (*modal.BulkDomainInfo, *modal.Error)
-```
-
-GetBulkLiveResponse retrieves live WHOIS information for multiple domains in bulk using the WhoisFreaks API.
-
-Parameters:
-
-*   domains: A slice of strings containing the domain names for which live WHOIS information is requested.
-
-Returns:
-
-*   *modal.BulkDomainInfo: A pointer to a BulkDomainInfo struct containing live domain information for the bulk request.
-*   *modal.Error: A pointer to an Error struct if there is an API error, or nil if the request is successful.
-
-Example usage: 
-
-```
-whois.SetAPIKey("your_api_key_here")
-domains := []string{"example1.com", "example2.com", "example3.com"}
-bulkDomainInfo, err := GetBulkLiveResponse(domains)
-if err != nil {
-    fmt.Println("Error:", err)
-    return
-}
-fmt.Println("Bulk Live Domain Info:", bulkDomainInfo)
-```
-
-##### [WHOIS Historical Lookup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/whois/historical.go#L28)
-```
-func GetHistoricalResponse(domain string) (*modal.HistoricalDomainInfo, *modal.Error)
-```
-
-GetHistoricalResponse retrieves historical WHOIS information using the WhoisFreaks API.
-
-Parameters:
-
-*   domain: The domain name for which historical WHOIS information is requested (e.g., "example.com").
-
-Returns:
-
-*   *modal.HistoricalDomainInfo: A pointer to a HistoricalDomainInfo struct containing historical domain information.
-*   *modal.Error: A pointer to an Error struct if there is an API error, or nil if the request is successful.
-
-Example usage:
-
-```
-whois.SetAPIKey("your_api_key_here")
-historicalInfo, err := whois.GetHistoricalResponse("example.com")
-if err != nil {
-    fmt.Println("Error:", err)
-    return
-}
-fmt.Println("Historical Domain Info:", historicalInfo)
-```
-
-##### [WHOIS Live Lookup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/whois/live.go#L43)
-
-```
-func GetLiveResponse(domain string) (*modal.DomainInfo, *modal.Error)
-```
-
-GetLiveResponse retrieves live WHOIS information for a specific domain using the WhoisFreaks API.
-
-Parameters:
-
-*   domain: The domain name for which live WHOIS information is requested (e.g., "example.com").
-
-Returns:
-
-*   *modal.DomainInfo: A pointer to a DomainInfo struct containing live domain information.
-*   *modal.Error: A pointer to an Error struct if there is an API error, or nil if the request is successful.
-
-Example usage:
-```
-whois.SetAPIKey("your_api_key_here")
-domainInfo, err := whois.GetLiveResponse("example.com")
-if err != nil {
-    fmt.Println("Error:", err)
-    return
-}
-fmt.Println("Live Domain Info:", domainInfo)
-```
 
-##### [WHOIS Reverse Lookup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/whois/reverse.go#L95)
+### Flags
 
-```
-func GetReverseResponse(keyword, email, company, owner, page string) (*modal.ReverseDomainInfo, *modal.Error)
-```
-
-GetReverseResponse performs a reverse whois lookup using the WhoisFreaks API. 
-
-Parameters:
-
-*   keyword: The keyword to search for in domain records.
-*   email: The email address to search for in domain records.
-*   company: The company name to search for in domain records.
-*   owner: The owner name to search for in domain records.
-*   page: The optional page number for paginated results. Leave empty for the first page.
-
-
-Returns:
-
-*   *modal.ReverseDomainInfo: A pointer to a ReverseDomainInfo struct containing reverse whois information.
-*   *modal.Error: A pointer to an Error struct if there is an API error, or nil if the request is successful.
-
-
-Example usage:
-```
-whois.SetAPIKey("your_api_key_here")
-reverseDomainInfo, err := whois.GetReverseResponse("example", "email@example.com", "", "", "1")
-if err != nil {
-    fmt.Println("Error:", err)
-    return
-}
-fmt.Println("Reverse Domain Info:", reverseDomainInfo)
-```
-
-
-##### [WHOIS Mini Reverse Lookup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/whois/reverse.go#L31)
-
-```
-func GetReverseMiniResponse(keyword, email, company, owner, page string) (*modal.ReverseMiniDomainInfo, *modal.Error)
-```
-
-GetReverseMiniResponse performs a reverse whois lookup in mini mode using the WhoisFreaks API. 
-
-Parameters:
-
-*   keyword: The keyword to search for in domain records.
-*   email: The email address to search for in domain records.
-*   company: The company name to search for in domain records.
-*   owner: The owner name to search for in domain records.
-*   page: The optional page number for paginated results. Leave empty for the first page.
-
-
-
-Returns:
-
-*   *modal.ReverseMiniDomainInfo: A pointer to a ReverseMiniDomainInfo struct containing reverse whois information in mini mode.
-*   *modal.Error: A pointer to an Error struct if there is an API error, or nil if the request is successful.
-
-
-
-Example usage:
-```
-whois.SetAPIKey("your_api_key_here")
-reverseMiniDomainInfo, err := whois.GetReverseMiniResponse("example", "email@example.com", "", "", "1")
-if err != nil {
-    fmt.Println("Error:", err)
-    return
-}
-fmt.Println("Reverse Mini Domain Info:", reverseMiniDomainInfo)
-```
-
-
-### Domain Availability Lookup
-This package is for performing any type of Domain Availability lookup.  
-
-#### Index
-
-[Domain Availability Authentication Setup](#domain-availability-authentication-setup)  
-[Bulk Domain Availability Lookup](#bulk-domain-availability-lookup)  
-[Domain Availability Check](#domain-availability-check)  
-[Domain Availability Check and Suggestion](#domain-availability-check-and-suggestion)  
-
-#### Functions
-
-
-##### [Domain Availability Authentication Setup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/domainavailability/live.go#L24)
-
-```
-func SetAPIKey(key string)
-```
-
-SetAPIKey sets the global API key to the specified value. It allows you to configure the API key used for authentication in your application.
-
-Example usage:
-```
-domainavailability.SetAPIKey("your_api_key_here")
-```
-
-Parameters:
-
-*   key: A string representing the API key to be set.
-
-
-##### [Bulk Domain Availability Lookup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/domainavailability/live.go#L151)
-
-```
-func Bulk(domains []string) (*modal.BulkDomainAvailability, *modal.Error)
-```
+- Each API parameter is a flag named after it in kebab case: `domainName` becomes `--domain-name`, with `--domain` as a short alias. The main value (domain, IP, keyword, ASN) can also be given as the argument.
+- `--help` shows each flag's allowed values and default.
+- Bulk commands take values comma-separated (`--domains a.com,b.com`), from a file with one value per line (`--file list.txt`), or from stdin with `-`.
+- Dates are `yyyy-MM-dd`.
+- `account rotate-key` replaces your key, so it needs `--yes`.
 
-Bulk performs a bulk domain availability check using the WhoisFreaks API. It checks the availability of multiple domain names in bulk.
+### API versions
 
-Parameters:
+Where an API has more than one version, `--api-version` picks it:
 
-*   domains: A slice of strings containing the domain names to be checked for availability.
+| Command | Versions | Default |
+|---|---|---|
+| `wf whois reverse` | 2.0, 3.0 | 2.0 |
+| `wf dns history` | 2.0, 2.2, 2.3 | 2.3 |
+| `wf dns reverse` | 2.1, 2.2, 2.3 | 2.3 |
+| `wf ssl lookup` | 1.0, 2.0 | 2.0 |
+| `ip-reputation check`, `ip-reputation bulk` | 1.0, 2.0 | 2.0 |
 
-Returns:
+`whois reverse` defaults to 2.0 because 3.0 searches by email only. A flag that a version doesn't support is rejected with a message saying which versions do.
 
-*   *modal.BulkDomainAvailability: A pointer to a BulkDomainAvailability struct containing bulk domain availability information.
-*   *modal.Error: A pointer to an Error struct if there is an API error, or nil if the request is successful.
+### Output
 
-Example usage: 
+- JSON responses are pretty-printed. `--raw` prints the body unchanged, and `--format xml` asks for XML where the API supports it.
+- `download` commands write to `-o file`, or to the file name the server sends (never overwriting an existing file), or to stdout with `-o -`. A download is written to `<file>.part` and renamed once complete.
+- `stream` commands write CSV to stdout. `--offset` and `--limit` page through the file, and `--sample` returns the free sample.
 
-```
-domainavailability.SetAPIKey("your_api_key_here")
-domains := []string{"example1.com", "example2.com", "example3.com"}
-bulkDomainAvailability, err := domainavailability.Bulk(domains)
-if err != nil {
-    fmt.Println("Error:", err)
-    return
-}
-fmt.Println("Bulk Domain Availability Info:", bulkDomainAvailability)
-```
-
-##### [Domain Availability Check](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/domainavailability/live.go#L45)
-
-```
-func Check(domain string) (*modal.DomainAvailability, *modal.Error)
-```
-
-Check performs a domain availability check using the WhoisFreaks API. It checks whether a specific domain name is available for registration.
-
-Parameters:
-
-*   domain: The domain name to be checked for availability (e.g., "example.com").
-
-Returns:
-
-*   *modal.DomainAvailability: A pointer to a DomainAvailability struct containing domain availability information.
-*   *modal.Error: A pointer to an Error struct if there is an API error, or nil if the request is successful.
-
-Example usage:
+### Exit codes
 
-```
-domainavailability.SetAPIKey("your_api_key_here")
-domainAvailability, err := domainavailability.Check("example.com")
-if err != nil {
-    fmt.Println("Error:", err)
-    return
-}
-fmt.Println("Domain Availability Info:", domainAvailability)
-```
-
-##### [Domain Availability Check and Suggestion](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/domainavailability/live.go#L95)
-```
-func CheckAndSuggest(domain string, sug bool, count string) (*modal.BulkDomainAvailability, *modal.Error)
-```
-
-CheckAndSuggest performs a domain availability check and suggests similar domain names using the WhoisFreaks API.
+| Code | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | The API returned an error (printed to stderr) or the request failed |
+| 2 | Wrong command, flag or value |
 
-Parameters:
+## Commands
 
-*   domain: The domain name to be checked for availability (e.g., "example.com").
-*   sug: A boolean flag indicating whether to suggest similar domain names.
-*   count: The number of suggested domain names to retrieve (valid only if sug is true).
+Every operation in the WhoisFreaks API, with the endpoints each command calls. Where a command has more than one API version, `--api-version` picks it and the default is marked. This list is generated from the spec, so it matches the commands in this release.
 
-Returns:
+<!-- commands:start -->
+### whois
 
-*   *modal.BulkDomainAvailability: A pointer to a BulkDomainAvailability struct containing bulk domain availability information.
-*   *modal.Error: A pointer to an Error struct if there is an API error, or nil if the request is successful.
+WHOIS lookups (live, history, reverse).
 
-Example usage:
+| Command | What it does | Endpoints | API key |
+|---|---|---|---|
+| `wf whois live` | Live WHOIS for a domain | `GET /v2.0/whois/live` | Yes |
+| `wf whois bulk` | Live WHOIS for up to 100 domains | `POST /v2.0/bulkwhois/live` | Yes |
+| `wf whois history` | Historical WHOIS records of a domain | `GET /v2.0/whois/history` | Yes |
+| `wf whois reverse` | Find domains by keyword, email, owner or company | `GET /v2.0/whois/reverse` (default)<br>`GET /v3.0/whois/reverse` | Yes |
+| `wf whois reverse-count` | Count the domains a reverse WHOIS search would return | `GET /v2.0/whois/reverse/count` | Yes |
 
-```
-domainavailability.SetAPIKey("your_api_key_here")
-bulkDomainAvailability, err := domainavailability.CheckAndSuggest("example.com", true, "5")
-if err != nil {
-    fmt.Println("Error:", err)
-    return
-}
-fmt.Println("Bulk Domain Availability Info:", bulkDomainAvailability)
-```
+### dns
 
+DNS lookups (live, history, reverse, bulk).
 
-### DNS Lookup
-This package is for performing any type of DNS lookup, such as live, historical, or reverse lookups. 
+| Command | What it does | Endpoints | API key |
+|---|---|---|---|
+| `wf dns live` | Live DNS records of a domain or IP | `GET /v2.0/dns/live` | Yes |
+| `wf dns history` | Historical DNS records of a domain | `GET /v2.0/dns/historical`<br>`GET /v2.2/dns/historical`<br>`GET /v2.3/dns/historical` (default) | Yes |
+| `wf dns reverse` | Find domains whose DNS records hold a value | `GET /v2.1/dns/reverse`<br>`GET /v2.2/dns/reverse`<br>`GET /v2.3/dns/reverse` (default) | Yes |
+| `wf dns bulk` | Live DNS records for many domains or IPs | `POST /v2.0/dns/bulk/live` | Yes |
 
-#### Index
+### domain-availability
 
-[DNS Authentication Setup](#dns-authentication-setup)  
-[DNS Historical Lookup](#dns-historical-lookup)  
-[DNS Live Lookup](#dns-live-lookup)  
-[DNS Reverse Lookup](#dns-reverse-lookup)  
+Check whether domains can be registered.
 
-#### Functions
+| Command | What it does | Endpoints | API key |
+|---|---|---|---|
+| `wf domain-availability check` | Check whether a domain is available | `GET /v2.0/domain/availability` | Yes |
+| `wf domain-availability bulk` | Check up to 100 domains | `POST /v2.0/domain/availability` | Yes |
 
-##### [DNS Authentication Setup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/dns/live.go#L22)
-```
-func SetAPIKey(key string)
-```
+### typosquatting
 
-SetAPIKey sets the global API key to the specified value. It allows you to configure the API key used for authentication in your application. 
+Find look-alike domains and subdomains.
 
-Example usage: 
-```
-dns.SetAPIKey("your_api_key_here")
-```
+| Command | What it does | Endpoints | API key |
+|---|---|---|---|
+| `wf typosquatting domains` | Registered look-alike domains of a keyword | `GET /v3.0/domain/typos` | Yes |
+| `wf typosquatting subdomains` | Look-alike subdomains of a keyword | `GET /v3.0/subdomains/typos` | Yes |
 
-Parameters:
-*   key: A string representing the API key to be set.
+### ssl
 
-##### [DNS Historical Lookup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/dns/historical.go#L31)
-```
-func GetHistoricalResponse(dnsType, domain, page string) (*modal.HistoricalDnsInfo, *modal.Error)
-```
-``GetHistoricalResponse`` performs a historical DNS lookup using the WhoisFreaks API. It retrieves historical DNS information for a specific domain and DNS type. 
+SSL certificate lookups.
 
-Parameters:
-*   dnsType: The type of DNS record to look up (e.g., "A", "MX", "CNAME").
-*   domain: The domain name for which historical DNS information is requested.
-*   page: The optional page number for paginated results. Leave empty for the first page.
+| Command | What it does | Endpoints | API key |
+|---|---|---|---|
+| `wf ssl lookup` | SSL certificate of a domain | `GET /v1.0/ssl/live`<br>`GET /v2.0/ssl/live` (default) | Yes |
 
-Returns:
-*   *modal.HistoricalDnsInfo: A pointer to a HistoricalDnsInfo struct containing historical DNS information.
-*   *modal.Error: A pointer to an Error struct if there is an API error, or nil if the request is successful.
+### geolocation
 
-Example Usage:
+IP geolocation.
 
-```
-dns.SetAPIKey("your_api_key_here")
-historicalDnsInfo, err := dns.GetHistoricalResponse("A", "example.com", "1")
-if err != nil {
-    fmt.Println("Error:", err)
-    return
-}
-fmt.Println("Historical DNS Info:", historicalDnsInfo)
-```
+| Command | What it does | Endpoints | API key |
+|---|---|---|---|
+| `wf geolocation lookup` | Geolocation of an IP | `GET /v1.0/geolocation` | Yes |
+| `wf geolocation bulk` | Geolocation of up to 100 IPs | `POST /v1.0/geolocation` | Yes |
 
-##### [DNS Live Lookup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/dns/live.go#L44)
-```
-func GetLiveResponse(dnsType, domain string) (*modal.DNSInfo, *modal.Error)
-```
-``GetLiveResponse`` performs a live DNS lookup using the WhoisFreaks API. It retrieves real-time DNS information for a specific domain and DNS type. 
+### subdomains
 
-Parameters:
-*   dnsType: The type of DNS record to look up (e.g., "A", "MX", "CNAME").
-*   domain: The domain name for which live DNS information is requested.
+Subdomain lookups.
 
-Returns:
-*   *modal.DNSInfo: A pointer to a DNSInfo struct containing live DNS information.
-*   *modal.Error: A pointer to an Error struct if there is an API error, or nil if the request is successful.
+| Command | What it does | Endpoints | API key |
+|---|---|---|---|
+| `wf subdomains lookup` | Subdomains of a domain | `GET /v1.0/subdomains` | Yes |
 
-Example Usage:
-```
-dns.SetAPIKey("your_api_key_here")
-dnsInfo, err := dns.GetLiveResponse("a", "example.com")
-if err != nil {
-    fmt.Println("Error:", err)
-    return
-}
-fmt.Println("Live DNS Info:", dnsInfo)
-```
+### ip-reputation
 
-##### [DNS Reverse Lookup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/dns/reverse.go#L37)
-```
-func GetReverseResponse(dnsType, value, page string) (*modal.ReverseDnsInfo, *modal.Error)
-```
-``GetReverseResponse`` performs a reverse DNS lookup using the WhoisFreaks API. 
+IP reputation and security checks.
 
-Parameters:
-- dnsType: The type of DNS record to look up (e.g., "a"). Multiple records are not supported.
-- value: The IP address or value for which reverse DNS information is requested.
-- page: The optional page number for paginated results. Leave empty for the first page.
+| Command | What it does | Endpoints | API key |
+|---|---|---|---|
+| `wf ip-reputation check` | Reputation and security data of an IP | `GET /v1.0/security`<br>`GET /v2.0/security` (default) | Yes |
+| `wf ip-reputation bulk` | Reputation of up to 100 IPs | `POST /v1.0/security`<br>`POST /v2.0/security` (default) | Yes |
 
-Returns:
-- *modal.ReverseDnsInfo: A pointer to a ReverseDnsInfo struct containing reverse DNS information.
-- *modal.Error: A pointer to an Error struct if there is an API error, or nil if the request is successful.
+### domain-reputation
 
-Example usages:
-```
-dns.SetAPIKey("your_api_key_here")
-reverseDnsInfo, err := dns.GetReverseResponse("a", "8.8.8.8", "1")
-if err != nil {
-    fmt.Println("Error:", err)
-    return
-}
-fmt.Println("Reverse DNS Info:", reverseDnsInfo)
-```
+Domain reputation checks.
+
+| Command | What it does | Endpoints | API key |
+|---|---|---|---|
+| `wf domain-reputation check` | Reputation of a domain | `GET /v1/domain/security` | Yes |
+
+### signup-fraud
+
+Score signups for fraud.
+
+| Command | What it does | Endpoints | API key |
+|---|---|---|---|
+| `wf signup-fraud check` | Score a signup by email, IP and country | `POST /v1.0/signup/fraud` | Yes |
+
+### contact-details
+
+Emails, phones and faxes found for a domain.
+
+| Command | What it does | Endpoints | API key |
+|---|---|---|---|
+| `wf contact-details lookup` | Contact details found for a domain | `GET /v1.0/contact-details` | Yes |
+
+### asn-whois
+
+ASN WHOIS lookups.
+
+| Command | What it does | Endpoints | API key |
+|---|---|---|---|
+| `wf asn-whois lookup` | WHOIS of an ASN | `GET /v2.0/asn-whois` | Yes |
+
+### ip-whois
+
+IP WHOIS lookups.
+
+| Command | What it does | Endpoints | API key |
+|---|---|---|---|
+| `wf ip-whois lookup` | WHOIS of an IP | `GET /v1.0/ip-whois` | Yes |
 
-```
-dns.SetAPIKey("your_api_key_here")
-reverseDnsInfo, err := dns.GetReverseResponse("mx", "mx.zoho.com", "1")
-if err != nil {
-    fmt.Println("Error:", err)
-    return
-}
-fmt.Println("Reverse DNS Info:", reverseDnsInfo)
-```
+### account
 
-### SSL Lookup
-This package is for performing any type of SSL lookup. 
+Your WhoisFreaks account.
 
-#### Index
+| Command | What it does | Endpoints | API key |
+|---|---|---|---|
+| `wf account usage` | Credits and subscription usage | `GET /v1.0/whoisapi/usage` | Yes |
+| `wf account rotate-key` | Replace your API key with a new one | `GET /v1.0/api-key/rotate` | Yes |
 
-[SSL Authentication Setup](#ssl-authentication-setup)  
-[SSL Live Lookup](#ssl-live-lookup)  
+### db
 
-#### Functions
+Download or stream WhoisFreaks databases.
 
+| Command | What it does | Endpoints | API key |
+|---|---|---|---|
+| `wf db status` | Latest available date of every database file | `GET /v3.4/status` | No |
+| `wf db newly gtld download` | Download the newly registered gTLD file | `GET /v3.1/download/domainer/gtld` | Yes |
+| `wf db newly gtld json` | Newly registered gTLD domains as JSON | `GET /v3.1/domains/newly/gtld` | Yes |
+| `wf db newly gtld stream` | Stream the newly registered gTLD file | `GET /v3.3/stream/domainer/gtld`<br>`GET /v3.3/stream/domainer/sample/gtld` with `--sample` | Yes, not with `--sample` |
+| `wf db newly cctld download` | Download the newly registered ccTLD file | `GET /v3.1/download/domainer/cctld` | Yes |
+| `wf db newly cctld json` | Newly registered ccTLD domains as JSON | `GET /v3.1/domains/newly/cctld` | Yes |
+| `wf db newly cctld stream` | Stream the newly registered ccTLD file | `GET /v3.3/stream/domainer/cctld`<br>`GET /v3.3/stream/domainer/sample/cctld` with `--sample` | Yes, not with `--sample` |
+| `wf db newly gtld-cleaned download` | Download the cleaned newly registered gTLD file | `GET /v3.1/download/domainer/gtld/cleaned` | Yes |
+| `wf db newly gtld-cleaned stream` | Stream the cleaned newly registered gTLD file | `GET /v3.3/stream/domainer/gtld/cleaned`<br>`GET /v3.3/stream/domainer/sample/gtld/cleaned` with `--sample` | Yes, not with `--sample` |
+| `wf db newly cctld-cleaned download` | Download the cleaned newly registered ccTLD file | `GET /v3.1/download/domainer/cctld/cleaned` | Yes |
+| `wf db newly cctld-cleaned stream` | Stream the cleaned newly registered ccTLD file | `GET /v3.3/stream/domainer/cctld/cleaned`<br>`GET /v3.3/stream/domainer/sample/cctld/cleaned` with `--sample` | Yes, not with `--sample` |
+| `wf db newly gtld-cleaned-email stream` | Stream newly registered gTLD domains with emails | `GET /v3.3/stream/domainer/gtld/cleaned/email` | Yes |
+| `wf db newly gtld-cleaned-phone stream` | Stream newly registered gTLD domains with phones | `GET /v3.3/stream/domainer/gtld/cleaned/phone` | Yes |
+| `wf db newly cctld-cleaned-email stream` | Stream newly registered ccTLD domains with emails | `GET /v3.3/stream/domainer/cctld/cleaned/email` | Yes |
+| `wf db newly cctld-cleaned-phone stream` | Stream newly registered ccTLD domains with phones | `GET /v3.3/stream/domainer/cctld/cleaned/phone` | Yes |
+| `wf db newly dns download` | Download DNS records of newly registered domains | `GET /v3.1/download/domainer/newly/dns` | Yes |
+| `wf db expired download` | Download the expiring domains file | `GET /v3.1/download/domainer/expired` | Yes |
+| `wf db expired stream` | Stream the expiring domains file | `GET /v3.3/stream/domainer/expired`<br>`GET /v3.3/stream/domainer/sample/expired` with `--sample` | Yes, not with `--sample` |
+| `wf db expired-cleaned download` | Download the cleaned expiring domains file | `GET /v3.1/download/domainer/expired/cleaned` | Yes |
+| `wf db expired-cleaned stream` | Stream the cleaned expiring domains file | `GET /v3.3/stream/domainer/expired/cleaned`<br>`GET /v3.3/stream/domainer/sample/expired/cleaned` with `--sample` | Yes, not with `--sample` |
+| `wf db expired-cleaned-email stream` | Stream expiring domains with emails | `GET /v3.3/stream/domainer/expired/cleaned/email` | Yes |
+| `wf db expired-cleaned-phone stream` | Stream expiring domains with phones | `GET /v3.3/stream/domainer/expired/cleaned/phone` | Yes |
+| `wf db dropped download` | Download the dropped domains file | `GET /v3.1/download/domainer/dropped` | Yes |
+| `wf db dropped json` | Dropped domains as JSON | `GET /v3.1/domains/dropped` | Yes |
+| `wf db dropped stream` | Stream the dropped domains file | `GET /v3.3/stream/domainer/dropped`<br>`GET /v3.3/stream/domainer/sample/dropped` with `--sample` | Yes, not with `--sample` |
+| `wf db dropped-backlinks download` | Download dropped domains with backlinks | `GET /v3.3/download/domainer/dropped/backlinks` | Yes |
+| `wf db dropped-backlinks stream` | Stream dropped domains with backlinks | `GET /v3.3/stream/domainer/dropped/backlinks`<br>`GET /v3.3/stream/domainer/sample/dropped/backlinks` with `--sample` | Yes, not with `--sample` |
+| `wf db whois daily download` | Download the daily WHOIS update | `GET /v3.3/download/dbupdate/daily/domains/whois` | Yes |
+| `wf db whois weekly download` | Download the weekly WHOIS update | `GET /v3.3/download/dbupdate/weekly/domains/whois` | Yes |
+| `wf db whois monthly download` | Download the monthly WHOIS update | `GET /v3.3/download/dbupdate/monthly/domains/whois` | Yes |
+| `wf db dns daily download` | Download the daily DNS update | `GET /v3.2/download/dbupdate/daily/dns` | Yes |
+| `wf db dns weekly download` | Download the weekly DNS update | `GET /v3.2/download/dbupdate/weekly/dns` | Yes |
+| `wf db dns monthly download` | Download the monthly DNS update | `GET /v3.2/download/dbupdate/monthly/dns` | Yes |
+| `wf db subdomains daily download` | Download the daily subdomain update | `GET /v3.2/download/dbupdate/daily/subdomains` | Yes |
+| `wf db subdomains weekly download` | Download the weekly subdomain update | `GET /v3.2/download/dbupdate/weekly/subdomains` | Yes |
+| `wf db subdomains monthly download` | Download the monthly subdomain update | `GET /v3.2/download/dbupdate/monthly/subdomains` | Yes |
+| `wf db ip-country download` | Download the IP to country snapshot | `GET /v3.3/download/snapshot/ip/country` | Yes |
+| `wf db ip-country status` | Available dates of the IP to country snapshot | `GET /v3.3/status/snapshot/ip/country` | No |
+| `wf db ip-city download` | Download the IP to city snapshot | `GET /v3.3/download/snapshot/ip/city` | Yes |
+| `wf db ip-city status` | Available dates of the IP to city snapshot | `GET /v3.3/status/snapshot/ip/city` | No |
+| `wf db asn-whois download` | Download the ASN WHOIS snapshot | `GET /v3.3/download/snapshot/asn/whois` | Yes |
+| `wf db asn-whois status` | Available dates of the ASN WHOIS snapshot | `GET /v3.3/status/snapshot/asn/whois` | No |
+| `wf db ip-whois download` | Download the IP WHOIS snapshot | `GET /v3.3/download/snapshot/ip/whois` | Yes |
+| `wf db ip-whois status` | Available dates of the IP WHOIS snapshot | `GET /v3.3/status/snapshot/ip/whois` | No |
+| `wf db ip-security download` | Download the IP security snapshot | `GET /v3.3/download/snapshot/ip/security` | Yes |
+| `wf db ip-security status` | Available dates of the IP security snapshot | `GET /v3.3/status/snapshot/ip/security` | No |
+| `wf db threat-feed phishing download` | Download the phishing feed | `GET /v3.4/download/threat-feed/phishing`<br>`GET /v3.4/download/threat-feed/phishing/sample` with `--sample` | Yes, not with `--sample` |
+| `wf db threat-feed phishing stream` | Stream the phishing feed | `GET /v3.4/stream/threat-feed/phishing`<br>`GET /v3.4/stream/threat-feed/phishing/sample` with `--sample` | Yes, not with `--sample` |
+| `wf db threat-feed malware download` | Download the malware feed | `GET /v3.4/download/threat-feed/malware`<br>`GET /v3.4/download/threat-feed/malware/sample` with `--sample` | Yes, not with `--sample` |
+| `wf db threat-feed malware stream` | Stream the malware feed | `GET /v3.4/stream/threat-feed/malware`<br>`GET /v3.4/stream/threat-feed/malware/sample` with `--sample` | Yes, not with `--sample` |
+| `wf db threat-feed spam download` | Download the spam feed | `GET /v3.4/download/threat-feed/spam`<br>`GET /v3.4/download/threat-feed/spam/sample` with `--sample` | Yes, not with `--sample` |
+| `wf db threat-feed spam stream` | Stream the spam feed | `GET /v3.4/stream/threat-feed/spam`<br>`GET /v3.4/stream/threat-feed/spam/sample` with `--sample` | Yes, not with `--sample` |
+<!-- commands:end -->
 
-##### [SSL Authentication Setup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/ssl/live.go#L23)
+## Old flags still work
 
-```
-func SetAPIKey(key string)
-```
+Scripts written for the previous version call the `whoisfreaks` command, so it is still available. Install it next to `wf` with `go install github.com/WhoisFreaks/whoisfreaks-cli/cmd/whoisfreaks@latest`; it runs the same code. Old flags work with either name and behave as before: API errors and invalid flag combinations are printed to stdout (an API error exits 0), and a missing `WHOISFREAKS_API_KEY` stops with the old message on stderr.
 
-SetAPIKey sets the global API key to the specified value. It allows you to configure the API key used for authentication in your application.
+| Old | Runs as |
+|---|---|
+| `-whois -live -domain D` | `wf whois live D` |
+| `-whois -live -bulk -domains A,B` | `wf whois bulk --domains A,B` |
+| `-whois -historical -domain D` | `wf whois history D` |
+| `-whois -reverse -keyword/-email/-owner/-company V [-mini] [-page N]` | `wf whois reverse --keyword/--email/--owner/--company V [--mode mini] [--page N]` |
+| `-dns -live -domain D -dnsType T` | `wf dns live D --type T` |
+| `-dns -historical -domain D -dnsType T [-page N]` | `wf dns history D --type T --api-version 2.0 [--page N]` |
+| `-dns -reverse -value V -dnsType T [-page N]` | `wf dns reverse V --type T --api-version 2.1 [--page N]` |
+| `-domainAvailability -domain D [-sug] [-count N]` | `wf domain-availability check D [--sug] [--count N]` |
+| `-domainAvailability -bulk -domains A,B` | `wf domain-availability bulk --domains A,B` |
+| `-ssl -live -domain D [-chain] [-raw]` | `wf ssl lookup D --api-version 1.0 [--chain] [--raw-cert]` |
 
-Example usage:
-```
-ssl.SetAPIKey("your_api_key_here")
-```
+The old commands called the retired v1.0 endpoints. They now call the oldest version still in service, so some field names in the responses differ.
 
-Parameters:
+The Go packages in this repository (`whois`, `dns`, `ssl`, `domainavailability`, `modal`) have been removed. Use [whoisfreaks-go](https://github.com/WhoisFreaks/whoisfreaks-go) in Go code.
 
-*   key: A string representing the API key to be set.
+## Development
 
+The commands in `internal/cli/zz_generated.go` are generated from the spec in the pinned whoisfreaks-go module and from `internal/gen/commands.yaml`. After bumping whoisfreaks-go in `go.mod`, regenerate:
 
-##### [SSL Live Lookup](https://github.com/WhoisFreaks/whoisfreaks/blob/v1.0.2/ssl/live.go#L45)
+```bash
+go run ./internal/gen
 ```
-func GetLiveResponse(domain string, chain bool, raw bool) (*modal.DomainSslInfo, *modal.Error)
-```
-
-GetLiveResponse retrieves live SSL information for a specific domain using the WhoisFreaks API.
 
-Parameters:
-
-*   domain: The domain name for which live SSL information is requested (e.g., "example.com").
-*   chain: A boolean flag indicating whether to include SSL certificate chain information.
-*   raw: A boolean flag indicating whether to include raw SSL certificate information.
-
-Returns:
-
-*   *modal.DomainSslInfo: A pointer to a DomainSslInfo struct containing live SSL information.
-*   *modal.Error: A pointer to an Error struct if there is an API error, or nil if the request is successful.
-
-Example usage:
-
-```
-ssl.SetAPIKey("your_api_key_here")
-sslInfo, err := ssl.GetLiveResponse("example.com", true, false)
-if err != nil {
-    fmt.Println("Error:", err)
-    return
-}
-fmt.Println("Live SSL Info:", sslInfo)
-```
+It also rewrites the command list under [Commands](#commands), between the `commands:start` and `commands:end` markers. The generator fails if a spec operation is missing from `commands.yaml` or if the file names one that no longer exists.
