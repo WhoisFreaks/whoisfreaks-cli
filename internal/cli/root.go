@@ -50,7 +50,7 @@ func (e *Env) execute(args []string) int {
 
 func newRoot(e *Env) *cobra.Command {
 	root := &cobra.Command{
-		Use:           "whoisfreaks",
+		Use:           "wf",
 		Short:         "Command line client for the WhoisFreaks APIs",
 		Version:       Version,
 		Args:          cobra.NoArgs,
@@ -72,6 +72,17 @@ func newRoot(e *Env) *cobra.Command {
 	root.SetErr(e.Stderr)
 	root.SetIn(e.Stdin)
 	root.CompletionOptions.DisableDefaultCmd = true
+	if isTerminal(e.Stdout) {
+		art := banner(useColour())
+		root.SetVersionTemplate(art)
+		help := root.HelpFunc()
+		root.SetHelpFunc(func(c *cobra.Command, args []string) {
+			if c == root {
+				fmt.Fprint(c.OutOrStdout(), art)
+			}
+			help(c, args)
+		})
+	}
 	pf := root.PersistentFlags()
 	pf.StringVar(&e.APIKey, "api-key", e.APIKey, "API key (default: WHOISFREAKS_API_KEY)")
 	pf.BoolVar(&e.Raw, "raw", e.Raw, "Print the response body unchanged")

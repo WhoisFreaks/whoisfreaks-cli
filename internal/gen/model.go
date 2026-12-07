@@ -28,6 +28,7 @@ type Variant struct {
 	Method     string
 	Version    string
 	Sample     bool
+	Public     bool
 	Kind       string
 	Service    string
 	Builder    string
@@ -63,6 +64,7 @@ type Model struct {
 	Groups   map[string]string
 	Commands map[string]*Command
 	Aliases  map[string][]string
+	Order    []string
 	errs     []string
 }
 

@@ -162,12 +162,7 @@ func (e *Env) Download(body io.ReadCloser, resp *http.Response, err error, out, 
 }
 
 func (e *Env) isTerminal() bool {
-	f, ok := e.Stderr.(*os.File)
-	if !ok {
-		return false
-	}
-	st, err := f.Stat()
-	return err == nil && st.Mode()&os.ModeCharDevice != 0
+	return isTerminal(e.Stderr)
 }
 
 type progressReader struct {

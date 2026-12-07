@@ -80,6 +80,12 @@ func load(specPath, cmdsPath, sdkDir string) (*Model, error) {
 	if err := yaml.Unmarshal(b, &cf); err != nil {
 		return nil, fmt.Errorf("%s: %w", cmdsPath, err)
 	}
+	var order struct {
+		Commands yaml.Node `yaml:"commands"`
+	}
+	if err := yaml.Unmarshal(b, &order); err != nil {
+		return nil, fmt.Errorf("%s: %w", cmdsPath, err)
+	}
 	b, err = os.ReadFile(specPath)
 	if err != nil {
 		return nil, err
@@ -98,6 +104,9 @@ func load(specPath, cmdsPath, sdkDir string) (*Model, error) {
 	}
 	for key, cs := range cf.Commands {
 		m.Commands[key] = &Command{CommandSpec: cs, Key: key, Path: strings.Fields(key)}
+	}
+	for i := 0; i+1 < len(order.Commands.Content); i += 2 {
+		m.Order = append(m.Order, order.Commands.Content[i].Value)
 	}
 	seen := map[string]bool{}
 	paths, _ := sp.root["paths"].(map[string]interface{})
@@ -158,6 +167,10 @@ func buildVariant(sp *spec, sdk *sdkInfo, path, method string, op map[string]int
 		return nil, fmt.Errorf("operation %s: no version in path %s", opID, path)
 	}
 	v := &Variant{OpID: opID, Path: path, Method: method, Version: vm[1], Kind: "print", Builder: upperFirst(opID)}
+	if sec, ok := op["security"]; ok {
+		list, _ := sec.([]interface{})
+		v.Public = len(list) == 0
+	}
 	if tags, _ := op["tags"].([]interface{}); len(tags) > 0 && str(tags[0]) == "Databases - Streaming" {
 		v.Kind = "stream"
 	} else if resp := sp.deref(sp.deref(op["responses"])["200"]); resp != nil {
@@ -358,6 +371,9 @@ func main() {
 	}
 	if err == nil {
 		err = os.WriteFile(filepath.Join("internal", "cli", "zz_generated.go"), src, 0o644)
+	}
+	if err == nil {
+		err = writeReadme("README.md", readme(m))
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
