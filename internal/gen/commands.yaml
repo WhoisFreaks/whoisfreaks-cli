@@ -1,0 +1,241 @@
+groups:
+  whois: WHOIS lookups (live, history, reverse)
+  dns: DNS lookups (live, history, reverse, bulk)
+  domain-availability: Check whether domains can be registered
+  typosquatting: Find look-alike domains and subdomains
+  ssl: SSL certificate lookups
+  geolocation: IP geolocation
+  subdomains: Subdomain lookups
+  ip-reputation: IP reputation and security checks
+  domain-reputation: Domain reputation checks
+  signup-fraud: Score signups for fraud
+  contact-details: Emails, phones and faxes found for a domain
+  asn-whois: ASN WHOIS lookups
+  ip-whois: IP WHOIS lookups
+  account: Your WhoisFreaks account
+  db: Download or stream WhoisFreaks databases
+  db newly: Newly registered domains
+  db newly gtld: Newly registered gTLD domains
+  db newly cctld: Newly registered ccTLD domains
+  db newly gtld-cleaned: Newly registered gTLD domains, cleaned
+  db newly cctld-cleaned: Newly registered ccTLD domains, cleaned
+  db newly gtld-cleaned-email: Newly registered gTLD domains with emails
+  db newly gtld-cleaned-phone: Newly registered gTLD domains with phones
+  db newly cctld-cleaned-email: Newly registered ccTLD domains with emails
+  db newly cctld-cleaned-phone: Newly registered ccTLD domains with phones
+  db newly dns: DNS records of newly registered domains
+  db expired: Expiring domains
+  db expired-cleaned: Expiring domains, cleaned
+  db expired-cleaned-email: Expiring domains with emails
+  db expired-cleaned-phone: Expiring domains with phones
+  db dropped: Dropped domains
+  db dropped-backlinks: Dropped domains with backlinks
+  db whois: WHOIS database updates
+  db whois daily: Daily WHOIS database update
+  db whois weekly: Weekly WHOIS database update
+  db whois monthly: Monthly WHOIS database update
+  db dns: DNS database updates
+  db dns daily: Daily DNS database update
+  db dns weekly: Weekly DNS database update
+  db dns monthly: Monthly DNS database update
+  db subdomains: Subdomain database updates
+  db subdomains daily: Daily subdomain database update
+  db subdomains weekly: Weekly subdomain database update
+  db subdomains monthly: Monthly subdomain database update
+  db ip-country: IP to country database
+  db ip-city: IP to city database
+  db asn-whois: ASN WHOIS database
+  db ip-whois: IP WHOIS database
+  db ip-security: IP security database
+  db threat-feed: Threat feeds
+  db threat-feed phishing: Phishing threat feed
+  db threat-feed malware: Malware threat feed
+  db threat-feed spam: Spam threat feed
+
+commands:
+  whois live: {short: "Live WHOIS for a domain", arg: domainName}
+  whois bulk: {short: "Live WHOIS for up to 100 domains", list: domainNames}
+  whois history: {short: "Historical WHOIS records of a domain", arg: domainName}
+  whois reverse: {short: "Find domains by keyword, email, owner or company", default_version: "2.0"}
+  whois reverse-count: {short: "Count the domains a reverse WHOIS search would return"}
+  dns live: {short: "Live DNS records of a domain or IP", arg: domainName}
+  dns history: {short: "Historical DNS records of a domain", arg: domainName}
+  dns reverse: {short: "Find domains whose DNS records hold a value", arg: value}
+  dns bulk: {short: "Live DNS records for many domains or IPs", list: domainNames}
+  domain-availability check: {short: "Check whether a domain is available", arg: domain}
+  domain-availability bulk: {short: "Check up to 100 domains", list: domainNames}
+  typosquatting domains: {short: "Registered look-alike domains of a keyword", arg: keyword}
+  typosquatting subdomains: {short: "Look-alike subdomains of a keyword", arg: keyword}
+  ssl lookup: {short: "SSL certificate of a domain", arg: domainName}
+  geolocation lookup: {short: "Geolocation of an IP", arg: ip}
+  geolocation bulk: {short: "Geolocation of up to 100 IPs", list: ips}
+  subdomains lookup: {short: "Subdomains of a domain", arg: domain}
+  ip-reputation check: {short: "Reputation and security data of an IP", arg: ip}
+  ip-reputation bulk: {short: "Reputation of up to 100 IPs", list: ips}
+  domain-reputation check: {short: "Reputation of a domain", arg: domainName}
+  signup-fraud check: {short: "Score a signup by email, IP and country"}
+  contact-details lookup: {short: "Contact details found for a domain", arg: domainName}
+  asn-whois lookup: {short: "WHOIS of an ASN", arg: asn}
+  ip-whois lookup: {short: "WHOIS of an IP", arg: ip}
+  account usage: {short: "Credits and subscription usage"}
+  account rotate-key: {short: "Replace your API key with a new one", confirm: true}
+  db status: {short: "Latest available date of every database file"}
+  db newly gtld download: {short: "Download the newly registered gTLD file"}
+  db newly gtld json: {short: "Newly registered gTLD domains as JSON"}
+  db newly gtld stream: {short: "Stream the newly registered gTLD file"}
+  db newly cctld download: {short: "Download the newly registered ccTLD file"}
+  db newly cctld json: {short: "Newly registered ccTLD domains as JSON"}
+  db newly cctld stream: {short: "Stream the newly registered ccTLD file"}
+  db newly gtld-cleaned download: {short: "Download the cleaned newly registered gTLD file"}
+  db newly gtld-cleaned stream: {short: "Stream the cleaned newly registered gTLD file"}
+  db newly cctld-cleaned download: {short: "Download the cleaned newly registered ccTLD file"}
+  db newly cctld-cleaned stream: {short: "Stream the cleaned newly registered ccTLD file"}
+  db newly gtld-cleaned-email stream: {short: "Stream newly registered gTLD domains with emails"}
+  db newly gtld-cleaned-phone stream: {short: "Stream newly registered gTLD domains with phones"}
+  db newly cctld-cleaned-email stream: {short: "Stream newly registered ccTLD domains with emails"}
+  db newly cctld-cleaned-phone stream: {short: "Stream newly registered ccTLD domains with phones"}
+  db newly dns download: {short: "Download DNS records of newly registered domains"}
+  db expired download: {short: "Download the expiring domains file"}
+  db expired stream: {short: "Stream the expiring domains file"}
+  db expired-cleaned download: {short: "Download the cleaned expiring domains file"}
+  db expired-cleaned stream: {short: "Stream the cleaned expiring domains file"}
+  db expired-cleaned-email stream: {short: "Stream expiring domains with emails"}
+  db expired-cleaned-phone stream: {short: "Stream expiring domains with phones"}
+  db dropped download: {short: "Download the dropped domains file"}
+  db dropped json: {short: "Dropped domains as JSON"}
+  db dropped stream: {short: "Stream the dropped domains file"}
+  db dropped-backlinks download: {short: "Download dropped domains with backlinks"}
+  db dropped-backlinks stream: {short: "Stream dropped domains with backlinks"}
+  db whois daily download: {short: "Download the daily WHOIS update"}
+  db whois weekly download: {short: "Download the weekly WHOIS update"}
+  db whois monthly download: {short: "Download the monthly WHOIS update"}
+  db dns daily download: {short: "Download the daily DNS update"}
+  db dns weekly download: {short: "Download the weekly DNS update"}
+  db dns monthly download: {short: "Download the monthly DNS update"}
+  db subdomains daily download: {short: "Download the daily subdomain update"}
+  db subdomains weekly download: {short: "Download the weekly subdomain update"}
+  db subdomains monthly download: {short: "Download the monthly subdomain update"}
+  db ip-country download: {short: "Download the IP to country snapshot"}
+  db ip-country status: {short: "Available dates of the IP to country snapshot"}
+  db ip-city download: {short: "Download the IP to city snapshot"}
+  db ip-city status: {short: "Available dates of the IP to city snapshot"}
+  db asn-whois download: {short: "Download the ASN WHOIS snapshot"}
+  db asn-whois status: {short: "Available dates of the ASN WHOIS snapshot"}
+  db ip-whois download: {short: "Download the IP WHOIS snapshot"}
+  db ip-whois status: {short: "Available dates of the IP WHOIS snapshot"}
+  db ip-security download: {short: "Download the IP security snapshot"}
+  db ip-security status: {short: "Available dates of the IP security snapshot"}
+  db threat-feed phishing download: {short: "Download the phishing feed"}
+  db threat-feed phishing stream: {short: "Stream the phishing feed"}
+  db threat-feed malware download: {short: "Download the malware feed"}
+  db threat-feed malware stream: {short: "Stream the malware feed"}
+  db threat-feed spam download: {short: "Download the spam feed"}
+  db threat-feed spam stream: {short: "Stream the spam feed"}
+
+operations:
+  whoisLive: whois live
+  bulkWhois: whois bulk
+  whoisHistory: whois history
+  whoisReverse: whois reverse
+  whoisReverseV3: whois reverse
+  whoisReverseCount: whois reverse-count
+  dnsLive: dns live
+  dnsHistorical: dns history
+  dnsHistoricalV22: dns history
+  dnsHistoricalV23: dns history
+  dnsReverse: dns reverse
+  dnsReverseV22: dns reverse
+  dnsReverseV23: dns reverse
+  dnsBulk: dns bulk
+  domainAvailabilityV2: domain-availability check
+  bulkDomainAvailabilityV2: domain-availability bulk
+  typosquatting: typosquatting domains
+  subdomainTyposquatting: typosquatting subdomains
+  sslLookup: ssl lookup
+  sslLookupV2: ssl lookup
+  geolocation: geolocation lookup
+  bulkGeolocation: geolocation bulk
+  subdomains: subdomains lookup
+  ipReputation: ip-reputation check
+  ipReputationV2: ip-reputation check
+  bulkIpReputation: ip-reputation bulk
+  bulkIpReputationV2: ip-reputation bulk
+  domainReputation: domain-reputation check
+  signupFraudCheck: signup-fraud check
+  contactDetails: contact-details lookup
+  asnWhois: asn-whois lookup
+  ipWhois: ip-whois lookup
+  accountUsage: account usage
+  rotateApiKey: account rotate-key
+  databaseFileStatus: db status
+  dbNewlyGtld: db newly gtld download
+  dbNewlyGtldJson: db newly gtld json
+  streamDomainerGtld: db newly gtld stream
+  streamDomainerGtldSample: {command: db newly gtld stream, sample: true}
+  dbNewlyCctld: db newly cctld download
+  dbNewlyCctldJson: db newly cctld json
+  streamDomainerCctld: db newly cctld stream
+  streamDomainerCctldSample: {command: db newly cctld stream, sample: true}
+  dbNewlyGtldCleaned: db newly gtld-cleaned download
+  streamDomainerGtldCleaned: db newly gtld-cleaned stream
+  streamDomainerGtldCleanedSample: {command: db newly gtld-cleaned stream, sample: true}
+  dbNewlyCctldCleaned: db newly cctld-cleaned download
+  streamDomainerCctldCleaned: db newly cctld-cleaned stream
+  streamDomainerCctldCleanedSample: {command: db newly cctld-cleaned stream, sample: true}
+  streamDomainerGtldCleanedEmail: db newly gtld-cleaned-email stream
+  streamDomainerGtldCleanedPhone: db newly gtld-cleaned-phone stream
+  streamDomainerCctldCleanedEmail: db newly cctld-cleaned-email stream
+  streamDomainerCctldCleanedPhone: db newly cctld-cleaned-phone stream
+  dbNewlyDns: db newly dns download
+  dbExpired: db expired download
+  streamDomainerExpired: db expired stream
+  streamDomainerExpiredSample: {command: db expired stream, sample: true}
+  dbExpiredCleaned: db expired-cleaned download
+  streamDomainerExpiredCleaned: db expired-cleaned stream
+  streamDomainerExpiredCleanedSample: {command: db expired-cleaned stream, sample: true}
+  streamDomainerExpiredCleanedEmail: db expired-cleaned-email stream
+  streamDomainerExpiredCleanedPhone: db expired-cleaned-phone stream
+  dbDropped: db dropped download
+  dbDroppedJson: db dropped json
+  streamDomainerDropped: db dropped stream
+  streamDomainerDroppedSample: {command: db dropped stream, sample: true}
+  dbDroppedBacklinks: db dropped-backlinks download
+  streamDomainerDroppedBacklinks: db dropped-backlinks stream
+  streamDomainerDroppedBacklinksSample: {command: db dropped-backlinks stream, sample: true}
+  dbWhoisDaily: db whois daily download
+  dbWhoisWeekly: db whois weekly download
+  dbWhoisMonthly: db whois monthly download
+  dbDnsDaily: db dns daily download
+  dbDnsWeekly: db dns weekly download
+  dbDnsMonthly: db dns monthly download
+  dbSubdomainsDaily: db subdomains daily download
+  dbSubdomainsWeekly: db subdomains weekly download
+  dbSubdomainsMonthly: db subdomains monthly download
+  dbIpCountry: db ip-country download
+  dbIpCountryStatus: db ip-country status
+  dbIpCity: db ip-city download
+  dbIpCityStatus: db ip-city status
+  dbAsnWhois: db asn-whois download
+  dbAsnWhoisStatus: db asn-whois status
+  dbIpWhois: db ip-whois download
+  dbIpWhoisStatus: db ip-whois status
+  dbIpSecurity: db ip-security download
+  dbIpSecurityStatus: db ip-security status
+  downloadThreatFeedPhishing: db threat-feed phishing download
+  downloadThreatFeedPhishingSample: {command: db threat-feed phishing download, sample: true}
+  downloadThreatFeedMalware: db threat-feed malware download
+  downloadThreatFeedMalwareSample: {command: db threat-feed malware download, sample: true}
+  downloadThreatFeedSpam: db threat-feed spam download
+  downloadThreatFeedSpamSample: {command: db threat-feed spam download, sample: true}
+  streamThreatFeedPhishing: db threat-feed phishing stream
+  streamThreatFeedPhishingSample: {command: db threat-feed phishing stream, sample: true}
+  streamThreatFeedMalware: db threat-feed malware stream
+  streamThreatFeedMalwareSample: {command: db threat-feed malware stream, sample: true}
+  streamThreatFeedSpam: db threat-feed spam stream
+  streamThreatFeedSpamSample: {command: db threat-feed spam stream, sample: true}
+
+flag_aliases:
+  domainName: [domain]
+  domainNames: [domains]
+  ipAddresses: [ips]
+  sslRaw: [raw-cert]
